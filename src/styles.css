@@ -1560,6 +1560,58 @@ button:active:not(:disabled) {
   pointer-events: none;
   color: #89927d;
 }
+.optional-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: #fcfdf9;
+}
+.optional-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.optional-field-head > span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #58624e;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.optional-field-head > span small {
+  font-size: 9px;
+  color: #969f8d;
+  font-weight: 400;
+}
+.optional-field-value {
+  font-size: 10px;
+  font-weight: 500;
+  color: #687d50;
+}
+.optional-field-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  color: #58624e;
+  cursor: pointer;
+}
+.optional-field-toggle:hover {
+  background: #f0f5e5;
+  border-color: #cdd8bf;
+  color: #434e38;
+}
 .detail-person {
   display: flex;
   align-items: center;

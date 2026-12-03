@@ -195,6 +195,47 @@ export default function Workspace({language, user, initialNotice, onUser}: {lang
     setS(old => ({...old, drafts: (old.drafts || []).filter(d => !removed.has(d.id))}));
     notify(t('Draf yang dipilih telah dihapus.'));
   };
+  const markDraftsPrinted = (ids: string[]) => {
+    const marked = new Set(ids);
+    const latest = load<Entry | null>(draftKey, () => null);
+    const candidates = [...(s.drafts || [])];
+    if (latest && !candidates.some((d) => d.id === latest.id)) candidates.push(latest);
+    const targets = candidates
+      .filter((d) => marked.has(d.id))
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+    if (!targets.length) return;
+    const remaining = (s.drafts || []).filter((d) => !marked.has(d.id));
+    const next = [...remaining].sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];
+    if (latest && marked.has(latest.id)) void persistSnapshot(draftKey, next ?? null);
+    if (marked.has(draft.id)) setDraft((latest && !marked.has(latest.id) ? latest : next) ?? makeEntry(s));
+    const now = new Date().toISOString();
+    setS((old) => {
+      const existingIds = new Set(old.history.map((h) => h.id));
+      const items: Entry[] = targets.map((entry) => {
+        const id = existingIds.has(entry.id)
+          ? "LBL-" + crypto.randomUUID().slice(0, 8).toUpperCase()
+          : entry.id;
+        existingIds.add(id);
+        return {
+          ...entry,
+          id,
+          reference: entry.reference || entry.id,
+          copies: Number.isInteger(entry.copies) && entry.copies >= 1 ? Math.min(20, entry.copies) : 1,
+          date: now,
+        };
+      });
+      return {
+        ...old,
+        drafts: (old.drafts || []).filter((d) => !marked.has(d.id)),
+        history: [...items, ...old.history],
+      };
+    });
+    notify(
+      targets.length === 1
+        ? "Label tersimpan di riwayat cetak."
+        : `${targets.length} ${t("draf ditandai sudah dicetak.")}`,
+    );
+  };
   const add = (sender = false) => setEdit({ a: blank(), sender, isNew: true });
   const editA = (a: Address, sender = false) => {
     setDetail(null);
@@ -270,6 +311,7 @@ export default function Workspace({language, user, initialNotice, onUser}: {lang
       <span>{t(n.label)}</span>
       {n.id === "addresses" && <small>{s.addresses.length}</small>}
       {n.id === "drafts" && <small>{draftCount}</small>}
+      {n.id === "history" && <small>{s.history.length}</small>}
     </button>
   );
   return (
@@ -474,7 +516,7 @@ export default function Workspace({language, user, initialNotice, onUser}: {lang
                   }
                 />
               )}
-              {page === "drafts" && <Drafts entries={s.drafts || []} latest={latestDraft} onResume={entry => {setDraft(entry); go('editor');}} newLabel={() => newLabel()} onDelete={deleteDrafts} />}
+              {page === "drafts" && <Drafts entries={s.drafts || []} latest={latestDraft} onResume={entry => {setDraft(entry); go('editor');}} newLabel={() => newLabel()} onDelete={deleteDrafts} onMarkPrinted={markDraftsPrinted} />}
               {page === "senders" && (
                 <Senders
                   s={s}
@@ -667,7 +709,7 @@ export default function Workspace({language, user, initialNotice, onUser}: {lang
         </Modal>
       )}
       {printJob && !confirmPrint && <Modal title="Pilih printer" sub="Pada dialog cetak berikutnya, pilih printer di menu Tujuan / Destination atau pilih Simpan sebagai PDF." onClose={() => setPrintJob(null)}>
-        <div className="print-confirm-detail"><Printer size={22}/><div><strong>{printJob.recipient.name}</strong><small>{formatName(printJob.format, printJob.customPaper)} · {printJob.copies} {t("salinan")}</small></div></div>
+        <div className="print-confirm-detail"><Printer size={22}/><div><strong>{printJob.recipient.name.trim() || t("Label tanpa nama")}</strong><small>{formatName(printJob.format, printJob.customPaper)} · {printJob.copies} {t("salinan")}</small></div></div>
         <div className="modal-actions"><button className="btn" onClick={() => setPrintJob(null)}>{t("Batal")}</button><button className="btn dark" onClick={choosePrinter}><Printer size={15}/>{t("Pilih printer & cetak")}</button></div>
       </Modal>}
       {printJob && media &&
@@ -699,7 +741,7 @@ export default function Workspace({language, user, initialNotice, onUser}: {lang
           <div className="print-confirm-detail">
             <Printer size={22} />
             <div>
-              <strong>{printJob.recipient.name}</strong>
+              <strong>{printJob.recipient.name.trim() || t("Label tanpa nama")}</strong>
               <small>
                 {formatName(printJob.format, printJob.customPaper)} · {printJob.copies} {t("salinan")}
               </small>

@@ -96,7 +96,7 @@ export const blank = (): Address => ({
   city: "",
   province: "",
   postal: "",
-  tag: "Rumah",
+  tag: "",
   color: "lilac",
 });
 export const initials = (name: string) =>

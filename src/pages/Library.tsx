@@ -374,7 +374,21 @@ export function Preferences({
     </>
   );
 }
-export function Drafts({entries, latest, onResume, newLabel, onDelete}: {entries: Entry[]; latest: Entry | null; onResume: (entry: Entry) => void; newLabel: () => void; onDelete: (ids: string[]) => void}) {
+export function Drafts({
+  entries,
+  latest,
+  onResume,
+  newLabel,
+  onDelete,
+  onMarkPrinted,
+}: {
+  entries: Entry[];
+  latest: Entry | null;
+  onResume: (entry: Entry) => void;
+  newLabel: () => void;
+  onDelete: (ids: string[]) => void;
+  onMarkPrinted: (ids: string[]) => void;
+}) {
   const [selected, setSelected] = useState<string[]>([]);
   const [pending, setPending] = useState<string[] | null>(null);
   const rows = [...entries];
@@ -386,14 +400,14 @@ export function Drafts({entries, latest, onResume, newLabel, onDelete}: {entries
       <div className="eyebrow"><span className="eyebrow-line"/>WORKSPACE</div>
       <h1>{t('Draf')}</h1><p>{t('Lihat dan lanjutkan label yang tersimpan otomatis.')}</p>
     </div><button className="btn dark" onClick={newLabel}><Plus size={16}/>{t('Buat label baru')}</button></div>
-    {rows.length > 0 && <div className="library-toolbar"><span className="muted" role="status">{selectedIds.length} {t('dipilih')}</span><button className="btn danger-btn" disabled={!selectedIds.length} onClick={() => setPending(selectedIds)}><Trash2 size={14}/>{t('Hapus pilihan')}</button></div>}
+    {rows.length > 0 && <div className="library-toolbar"><span className="muted" role="status">{selectedIds.length} {t('dipilih')}</span><div className="flex flex-wrap items-center gap-2.5"><button className="btn" disabled={!selectedIds.length} onClick={() => {onMarkPrinted(selectedIds); setSelected([]);}}><CheckCheck size={14}/>{t('Tandai pilihan dicetak')}</button><button className="btn danger-btn" disabled={!selectedIds.length} onClick={() => setPending(selectedIds)}><Trash2 size={14}/>{t('Hapus pilihan')}</button></div></div>}
     <div className="panel table-wrap">{rows.length ? <table>
       <thead><tr><th><input type="checkbox" aria-label={t('Pilih semua draf')} checked={selectedIds.length === rows.length} ref={el => {if (el) el.indeterminate = selectedIds.length > 0 && selectedIds.length < rows.length;}} onChange={e => setSelected(e.target.checked ? rows.map(d => d.id) : [])}/></th><th>{t('Label / penerima')}</th><th>{t('Terakhir disimpan')}</th><th>Format</th><th>{t('Aksi')}</th></tr></thead>
       <tbody>{rows.map(d => <tr key={d.id}>
         <td><input type="checkbox" aria-label={`${t('Pilih draf')}: ${d.recipient.name.trim() || d.id}`} checked={selected.includes(d.id)} onChange={e => setSelected(e.target.checked ? [...selected, d.id] : selected.filter(id => id !== d.id))}/></td>
         <td><button className="table-person" onClick={() => onResume(d)}><span className="history-icon"><FileText size={18}/></span><span><strong>{d.recipient.name.trim() || t('Draf tanpa nama')}</strong><small>{d.id}</small></span></button></td>
         <td>{dateLabel(d.date, true)}</td><td><span className="plain-tag">{formatName(d.format, d.customPaper)}</span></td>
-        <td><button className="text-link" onClick={() => onResume(d)}>{t('Lanjutkan draf')}<ArrowRight size={14}/></button></td>
+        <td><div className="flex items-center gap-4"><button className="text-link" onClick={() => {onMarkPrinted([d.id]); setSelected(prev => prev.filter(id => id !== d.id));}}><CheckCheck size={14}/>{t('Tandai sudah dicetak')}</button><button className="text-link" onClick={() => onResume(d)}>{t('Lanjutkan draf')}<ArrowRight size={14}/></button></div></td>
       </tr>)}</tbody>
     </table> : <Empty title="Belum ada draf" detail="Mulai label baru. Drafmu akan tersimpan otomatis di sini."/>}</div>
     {pending && <Modal title="Hapus draf yang dipilih?" sub={`${t('Jumlah draf yang akan dihapus')}: ${pending.length}. ${t('Tindakan ini tidak dapat dibatalkan.')}`} onClose={() => setPending(null)}><div className="modal-actions"><button className="btn" onClick={() => setPending(null)}>{t('Batal')}</button><button className="btn danger-btn" onClick={() => {onDelete(pending); setPending(null); setSelected([]);}}><Trash2 size={15}/>{t('Ya, hapus')}</button></div></Modal>}
@@ -480,7 +494,7 @@ export function History({
                       <FileText size={18} />
                     </span>
                     <span>
-                      <strong>{h.recipient.name}</strong>
+                      <strong>{h.recipient.name.trim() || t("Label tanpa nama")}</strong>
                       <small>{h.id}</small>
                     </span>
                   </button>

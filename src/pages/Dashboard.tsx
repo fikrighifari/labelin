@@ -273,7 +273,7 @@ export default function Dashboard({
                 <Printer size={17} />
               </span>
               <span>
-                <strong>{t("Label untuk")} {h.recipient.name}</strong>
+                <strong>{t("Label untuk")} {h.recipient.name.trim() || t("Label tanpa nama")}</strong>
                 <small>
                   {h.id} &nbsp;·&nbsp; {formatName(h.format, h.customPaper)}
                 </small>
