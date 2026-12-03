@@ -288,12 +288,12 @@ export default function Editor({
           <div className="editor-extras">
             <label className="field">
               <span>
-                {t("Catatan pengiriman")} <small>{t("Opsional")}</small>
+                {t("Catatan pengiriman")} <small>{t("Opsional")}{e.note.length ? ` · ${e.note.length}/300` : ""}</small>
               </span>
               <textarea
-                rows={2}
+                rows={3}
                 value={e.note}
-                maxLength={120}
+                maxLength={300}
                 placeholder={t("Contoh: titipkan ke resepsionis")}
                 onChange={(ev) => change({ note: ev.target.value })}
               />

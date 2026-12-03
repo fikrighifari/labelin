@@ -60,10 +60,10 @@ export function Label({ entry: e }: { entry: Entry }) {
           <span className="label-overline">{t("KEPADA / PENERIMA")}</span>
           <AddressLines a={e.recipient} showAddressType={e.showAddressType} />
         </div>
-        {e.note && (
+        {e.note.trim() && (
           <div className="label-note">
             <b>{t("Catatan")}</b>
-            <p>{e.note}</p>
+            <p style={{ whiteSpace: "pre-wrap" }}>{e.note}</p>
           </div>
         )}
         {e.showLabelNumber !== false && <div className="label-reference">{reference}</div>}
